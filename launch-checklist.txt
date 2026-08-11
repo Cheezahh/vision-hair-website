@@ -1,0 +1,118 @@
+VISION HAIR STUDIO (VZN) — LAUNCH CHECKLIST
+Toronto barbershop site. Next.js 15 App Router + TypeScript + Tailwind v4 + Framer Motion.
+Fully static (SSG). No API routes, no database, no env vars, no backend.
+
+===============================================================================
+HOSTING & COST
+===============================================================================
+Site is fully static, so hosting is free.
+
+RECOMMENDED: Cloudflare Pages (free tier)
+  - Unlimited bandwidth, unlimited static requests
+  - 500 builds/month, 100 custom domains per project
+  - COMMERCIAL USE ALLOWED (this matters — it's a real business)
+  - No credit card required
+
+AVOID: Vercel Hobby (free) — terms of service prohibit commercial projects.
+       Vercel Pro is $20/mo, unnecessary for a static site.
+
+ONLY REAL COST: domain, ~$10-15/year for a .com
+  - Cloudflare Registrar sells at cost (no markup, no renewal price games)
+  - Works out to roughly $1/month
+
+===============================================================================
+LAUNCH STEPS — ORDERED BY IMPACT
+===============================================================================
+
+1. GOOGLE BUSINESS PROFILE
+   Free. Highest impact item on this list for a local barbershop.
+   Drives Maps results and "barber near me" searches. Also feeds real reviews.
+
+2. REPLACE ALL PLACEHOLDER CONTENT
+   Every price, bio, review, product, and class is currently invented and
+   marked with a // PLACEHOLDER comment. Files to fix:
+     data/site.ts      — name, tagline, address, phones, email, hours, socials
+     data/barbers.ts   — roster, bios, Squire booking URLs
+     data/services.ts  — pricing table (ALL prices are placeholders)
+     data/products.ts  — shop merch grid + product pages
+     data/classes.ts   — workshops: dates, prices, spots
+     data/reviews.ts   — testimonials (see step 4)
+
+3. REAL PHOTOS
+   Swap generated grayscale SVG placeholders in /public/images
+   (subfolders: barbers/, gallery/, products/, classes/).
+   JPG/PNG fine. Site applies a grayscale CSS filter globally, so mixed-quality
+   phone photos will still look cohesive — no editing needed.
+   Update matching paths in the data files.
+
+4. REAL GOOGLE REVIEWS
+   Replace placeholder quotes in data/reviews.ts with actual Google reviews.
+
+5. SET PRODUCTION DOMAIN
+   In data/site.ts, set `url` to the live domain.
+   Without this, sitemap.ts, robots.ts, and OpenGraph share previews all
+   point at the wrong place.
+
+6. VERIFY SQUIRE BOOKING LINKS
+   Every "Book" CTA deep-links to Squire. Per-barber URLs in data/barbers.ts,
+   shop-wide URL in data/site.ts. Confirm each one actually resolves —
+   a broken booking link is lost revenue.
+   NOTE: never build a booking system in this codebase. Squire only.
+
+7. ANALYTICS
+   Cloudflare Web Analytics — free, privacy-friendly, no cookie banner needed.
+
+8. EMAIL AT THE DOMAIN
+   info@<domain>.com reads far more credible than a Gmail address.
+
+9. WIRE UP THE CONTACT FORM
+   Currently an intentional stub — validates client-side, sends nothing.
+   Seam is commented in components/InquiryForm.tsx.
+   Formspree or Resend costs $0 at this volume.
+   Do this before launch so inquiries don't silently vanish.
+   (Related stub: cart checkout button is inert. Stripe seam commented in
+   components/cart/CartDrawer.tsx. Leave it unless e-commerce is actually wanted.)
+
+10. RUN LIGHTHOUSE
+    Against the production build (npm run build && npm start), not dev.
+    Check performance / SEO / accessibility scores.
+
+===============================================================================
+PROJECT CONSTRAINTS — DO NOT VIOLATE
+===============================================================================
+- NEVER build a booking system. All booking goes through Squire deep links.
+- Checkout and forms are intentional stubs. Don't "fix" without being asked.
+- Mark invented content with a // PLACEHOLDER comment in the data file.
+- PALETTE IS CLOSED. Tokens in app/globals.css:
+    --color-ink      #0a0a0a
+    --color-paper    #ffffff
+    --color-smoke    #8a8a8a
+    --color-hairline #eaeaea
+  No other colors anywhere. All photos render grayscale by design.
+- Content lives in /data/*.ts, never inline in components.
+  Adding a barber to data/barbers.ts auto-generates /barbers/<slug>
+  via generateStaticParams. Same pattern for products.
+- app/ pages are server components. Interactivity lives in components/.
+- Cart state: React context in components/cart/CartContext.tsx, in-memory only.
+- SEO: per-page Metadata API. JSON-LD via components/JsonLd.tsx
+  (keeps < escaped — preserve that).
+- Tailwind v4 CSS-first config: tokens and custom utilities in app/globals.css
+  (@theme, @utility, and a touch: variant = @media (hover: none)).
+- Mobile standards already met, keep them: 44px min tap targets,
+  env(safe-area-inset-*) on fixed elements, 16px min form-input font,
+  zero horizontal overflow at 360px, hover-only affordances need a
+  touch: fallback.
+- All animation respects prefers-reduced-motion (global MotionConfig in
+  components/MotionProvider.tsx; CSS marquee gated in globals.css).
+- Images: next/image with explicit sizes.
+- Commits: conventional style (feat:, fix:, chore:).
+
+===============================================================================
+COMMANDS
+===============================================================================
+npm run dev            # dev server on :3000 (compiles routes on demand —
+                       #   first visit to each page is slow, then cached)
+npm run build          # static production build — must pass before commit
+npm run lint           # ESLint flat config — must pass before commit
+npm start              # serve the production build
+npm run placeholders   # regenerate SVG placeholder art in /public/images
