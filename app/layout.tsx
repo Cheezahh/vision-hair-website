@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import { CartProvider } from "@/components/cart/CartContext";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { site } from "@/data/site";
+import { isPreview } from "@/lib/deploy";
+import PreviewBanner from "@/components/PreviewBanner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -35,6 +37,9 @@ export const metadata: Metadata = {
     description: site.description,
     url: site.url,
   },
+  // Preview deploys must not be indexed. robots.txt asks crawlers not to
+  // look; this tells them not to keep it if they looked anyway.
+  ...(isPreview ? { robots: { index: false, follow: false } } : {}),
   twitter: {
     card: "summary_large_image",
     title: `${site.name} — ${site.tagline}`,
@@ -50,6 +55,7 @@ export default function RootLayout({
       <body>
         <MotionProvider>
           <CartProvider>
+            <PreviewBanner />
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
