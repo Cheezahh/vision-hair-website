@@ -1,0 +1,19 @@
+# Normalize all text files to LF in the repository.
+# Without this, editor saves on Windows rewrite whole files as CRLF and
+# every diff becomes unreviewable noise. See: git add --renormalize .
+* text=auto eol=lf
+
+# Binary assets — never touch these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# SVG is text (placeholder art is generated) — keep it LF.
+*.svg text eol=lf
