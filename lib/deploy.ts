@@ -23,10 +23,21 @@
  */
 
 /**
- * Primary signal. Set `VZN_PREVIEW=1` as a Railway service variable on any
+ * Primary signal. Set VZN_PREVIEW as a Railway service variable on any
  * environment that should be treated as a preview. Available at build time.
+ *
+ * Deliberately forgiving about the value: 1, true, yes, on — any case — all
+ * count as enabled. An exact `=== "1"` match meant typing `true` in the
+ * Railway UI silently did nothing, with no error and no visible symptom
+ * beyond the guards quietly staying off. A guard that fails silently on a
+ * plausible input is not a guard.
+ *
+ * Only an explicitly falsy value (0, false, no, off) or an unset/blank
+ * variable disables it.
  */
-const explicitPreview = process.env.VZN_PREVIEW === "1";
+const rawPreviewFlag = (process.env.VZN_PREVIEW ?? "").trim().toLowerCase();
+const explicitPreview =
+  rawPreviewFlag !== "" && !["0", "false", "no", "off"].includes(rawPreviewFlag);
 
 /**
  * Railway-injected, runtime-reliable but build-time unreliable. Kept as a
