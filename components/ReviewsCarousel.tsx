@@ -58,6 +58,11 @@ export default function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
             </div>
             <figcaption className="mt-6 text-xs uppercase tracking-[0.18em] text-smoke">
               {review.author}
+              {review.barber ? (
+                <span className="block normal-case tracking-normal">
+                  on {review.barber}
+                </span>
+              ) : null}
             </figcaption>
           </figure>
         ))}

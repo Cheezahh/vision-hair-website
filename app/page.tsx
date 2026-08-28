@@ -14,7 +14,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { site, marqueeServices } from "@/data/site";
 import { featuredBarbers } from "@/data/barbers";
 import { formatPriceRange, shopMenu } from "@/data/services";
-import { reviews } from "@/data/reviews";
+import { reviews, squireRating } from "@/data/reviews";
 
 const galleryImages = Array.from(
   { length: 8 },
@@ -125,21 +125,53 @@ export default function HomePage() {
       <section className="border-t border-hairline py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="Word of mouth" title="Reviews" />
+            <div>
+              <SectionHeading eyebrow="Word of mouth" title="Reviews" />
+              {/* The shop's real aggregate. Attributed to SQUIRE because SQUIRE
+                  collected these, not this site — see data/reviews.ts. */}
+              <Reveal delay={0.05}>
+                <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-smoke">
+                  <span className="font-display text-4xl font-bold tabular-nums text-ink">
+                    {squireRating.average.toFixed(1)}
+                  </span>
+                  <span>
+                    from{" "}
+                    <span className="font-semibold text-ink tabular-nums">
+                      {squireRating.count}
+                    </span>{" "}
+                    reviews on {squireRating.source}
+                  </span>
+                </p>
+              </Reveal>
+            </div>
             <Reveal delay={0.1}>
               <a
-                href={site.googleReviewUrl}
+                href={squireRating.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex min-h-11 items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.22em] active:opacity-60"
               >
-                Review us on Google
+                All {squireRating.count} reviews
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </Reveal>
           </div>
           <Reveal>
             <ReviewsCarousel reviews={reviews} />
+          </Reveal>
+          <Reveal>
+            <p className="mt-6 text-[13px] text-smoke">
+              Reviews collected and published by {squireRating.source}.{" "}
+              <a
+                href={site.googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 hover:text-ink"
+              >
+                Leave us one on Google
+              </a>
+              .
+            </p>
           </Reveal>
         </div>
       </section>

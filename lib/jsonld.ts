@@ -132,11 +132,15 @@ export function buildBusinessJsonLd() {
     hasMap: site.mapLink,
 
     // DELIBERATELY ABSENT: aggregateRating / review.
-    // The shop has 166 genuine 5.0 reviews on SQUIRE, but the reviews in
-    // data/reviews.ts are INVENTED placeholders. Publishing invented ratings
-    // as structured data violates Google's policy and risks a manual action
-    // against the domain. Do not add rating markup until real reviews are
-    // wired up with permission. See docs/local-seo-spec.md §3 P0-3.
+    // As of 2026-08-28 data/reviews.ts holds REAL reviews — but they were
+    // collected and are published by SQUIRE, not by this site. Google expects
+    // rating markup to reflect reviews the site itself gathers and displays;
+    // asserting a third party's aggregate here risks a manual action against
+    // the domain. The 5.0 / 166 figure is shown on-page, attributed and linked,
+    // which is the honest way to use it.
+    //
+    // This unblocks only when the shop collects reviews under its own name —
+    // most likely its Google Business Profile. See docs/local-seo-spec.md.
   };
 }
 
