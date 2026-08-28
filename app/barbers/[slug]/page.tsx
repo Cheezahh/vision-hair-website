@@ -7,7 +7,8 @@ import JsonLd from "@/components/JsonLd";
 import MagneticButton from "@/components/MagneticButton";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { barbers, getBarber } from "@/data/barbers";
-import { site } from "@/data/site";
+import { effectivePrice, formatDuration, servicesFor } from "@/data/services";
+import { buildBarberJsonLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,25 +31,12 @@ export default async function BarberProfilePage({ params }: Props) {
   const barber = getBarber(slug);
   if (!barber) notFound();
 
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: barber.name,
-    jobTitle: barber.role,
-    description: barber.bio,
-    url: `${site.url}/barbers/${barber.slug}`,
-    worksFor: {
-      "@type": "HairSalon",
-      name: site.name,
-      url: site.url,
-    },
-    knowsAbout: barber.specialties,
-    ...(barber.instagramUrl ? { sameAs: [barber.instagramUrl] } : {}),
-  };
+  const services = servicesFor(barber.slug);
+
 
   return (
     <div className="px-5 pb-32 pt-28 md:px-8 md:pt-36 lg:pb-24">
-      <JsonLd data={personJsonLd} />
+      <JsonLd data={buildBarberJsonLd(barber)} />
 
       <div className="mx-auto max-w-7xl">
         <Reveal>
@@ -138,6 +126,51 @@ export default async function BarberProfilePage({ params }: Props) {
                 </MagneticButton>
               </div>
             </Reveal>
+
+            {/* Prices — this barber's own rates. SQUIRE makes you open all
+                thirteen profiles to compare; here they're on the page. */}
+            {services.length > 0 && (
+              <div className="mt-16">
+                <Reveal>
+                  <p className="eyebrow mb-6">
+                    {barber.firstName}&apos;s prices
+                  </p>
+                </Reveal>
+                <Stagger className="border-t border-hairline">
+                  {services.map((s) => (
+                    <StaggerItem key={s.label}>
+                      <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-hairline py-4">
+                        <div>
+                          <h3 className="font-display text-[15px] font-bold leading-snug">
+                            {s.label}
+                          </h3>
+                          {s.description && (
+                            <p className="mt-1 text-sm text-smoke">{s.description}</p>
+                          )}
+                          {s.note && (
+                            <p className="mt-1 text-[13px] text-smoke">{s.note}</p>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <p className="font-display text-[15px] font-bold tabular-nums">
+                            ${effectivePrice(s)}
+                          </p>
+                          <p className="mt-0.5 text-[13px] tabular-nums text-smoke">
+                            {formatDuration(s.minutes)}
+                          </p>
+                        </div>
+                      </div>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+                <Reveal>
+                  <p className="mt-4 text-[13px] leading-relaxed text-smoke">
+                    Live pricing and availability are always in Squire when you
+                    book.
+                  </p>
+                </Reveal>
+              </div>
+            )}
 
             {/* Work gallery */}
             <div className="mt-16">

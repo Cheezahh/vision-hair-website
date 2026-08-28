@@ -9,10 +9,11 @@ import ReviewsCarousel from "@/components/ReviewsCarousel";
 import HoursMap from "@/components/HoursMap";
 import MagneticButton from "@/components/MagneticButton";
 import JsonLd from "@/components/JsonLd";
+import { buildBusinessJsonLd } from "@/lib/jsonld";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { site, marqueeServices } from "@/data/site";
 import { featuredBarbers } from "@/data/barbers";
-import { serviceCategories } from "@/data/services";
+import { formatPriceRange, shopMenu } from "@/data/services";
 import { reviews } from "@/data/reviews";
 
 const galleryImages = Array.from(
@@ -20,46 +21,20 @@ const galleryImages = Array.from(
   (_, i) => `/images/gallery/work-${String(i + 1).padStart(2, "0")}.svg`
 );
 
-const businessJsonLd = {
-  "@context": "https://schema.org",
-  "@type": ["HairSalon", "LocalBusiness"],
-  name: site.name,
-  alternateName: site.shortName,
-  slogan: site.tagline,
-  description: site.description,
-  url: site.url,
-  email: site.email,
-  telephone: site.phones.work.tel,
-  priceRange: "$$",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    addressRegion: site.address.region,
-    addressCountry: site.address.country,
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: site.geo.latitude,
-    longitude: site.geo.longitude,
-  },
-  openingHoursSpecification: site.hoursSpec.map((h) => ({
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: h.dayOfWeek,
-    opens: h.opens,
-    closes: h.closes,
-  })),
-  sameAs: [site.instagram.url],
-  hasMap: site.mapLink,
-};
 
-const fromPrice = (category: (typeof serviceCategories)[number]) =>
-  Math.min(...category.services.map((s) => Number(s.price.replace(/\D/g, ""))));
+/**
+ * Homepage teaser: the headline rows, in the order a client actually thinks
+ * about them. Perms are on this list deliberately — they are the shop's
+ * highest-value work ($110–$200) and the old site never mentioned them.
+ */
+const featuredMenu = ["haircut", "haircut-beard", "taper-lineup", "perm", "braids"]
+  .map((c) => shopMenu.find((r) => r.canonical === c))
+  .filter((r): r is (typeof shopMenu)[number] => Boolean(r));
 
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={businessJsonLd} />
+      <JsonLd data={buildBusinessJsonLd()} />
 
       <Hero />
 
@@ -96,8 +71,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <SectionHeading eyebrow="The menu" title="Services" className="mb-12" />
           <Stagger className="border-t border-hairline">
-            {serviceCategories.map((cat, i) => (
-              <StaggerItem key={cat.category}>
+            {featuredMenu.map((row, i) => (
+              <StaggerItem key={row.canonical}>
                 <Link
                   href="/services"
                   className="group flex items-baseline justify-between gap-4 border-b border-hairline py-6 transition-colors hover:bg-ink hover:text-paper md:py-8"
@@ -107,11 +82,11 @@ export default function HomePage() {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="display-tight text-3xl md:text-5xl">
-                      {cat.category}
+                      {row.label}
                     </span>
                   </span>
                   <span className="pr-1 text-sm text-smoke transition-colors group-hover:text-paper/70">
-                    from ${fromPrice(cat)}
+                    {formatPriceRange(row)}
                   </span>
                 </Link>
               </StaggerItem>

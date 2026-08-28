@@ -9,14 +9,21 @@ export const site = {
   tagline: "Create Your Vision.",
   description:
     "Vision Hair Studio (VZN) is a Toronto barbershop specializing in fades, scissor cuts, perms, braids and beard work. Book with one of our Visionaries today.",
-  // PLACEHOLDER — confirm final production domain with client before launch.
+  // CONFIRMED: Victor owns this and it is live (currently a 2-page Wix site).
+  // The live host uses the www. prefix — decide with him which is canonical
+  // and 301 the other before launch.
   url: "https://vznhairstudio.com",
 
   address: {
     street: "9390 Sheppard Avenue E, Unit 2",
     city: "Toronto",
     region: "ON",
-    postalCode: "", // PLACEHOLDER — confirm postal code with client
+    // From the Google Business Profile, which is what Google itself uses for
+    // local search — so the site must agree with it. NOTE: SQUIRE's profile and
+    // the Chamber of Commerce listing both say M1B 5R5 for this business. The
+    // GBP and Fresha both say M1B 2N5. Worth one question to Victor, but match
+    // the GBP either way: consistency with it is the point.
+    postalCode: "M1B 2N5",
     country: "CA",
   },
 
@@ -42,7 +49,7 @@ export const site = {
 
   hours: [
     { days: "Monday – Saturday", open: "11:00 AM", close: "7:00 PM" },
-    { days: "Sunday", open: "11:00 AM", close: "6:00 PM" },
+    { days: "Sunday", open: "12:00 PM", close: "5:00 PM" },
   ],
 
   /** schema.org OpeningHoursSpecification-friendly shape */
@@ -52,7 +59,9 @@ export const site = {
       opens: "11:00",
       closes: "19:00",
     },
-    { dayOfWeek: ["Sunday"], opens: "11:00", closes: "18:00" },
+    // Sunday is SHORTER than the rest of the week — 12–5, per the Google
+    // Business Profile. The old 11–6 here was invented.
+    { dayOfWeek: ["Sunday"], opens: "12:00", closes: "17:00" },
   ],
 
   mapEmbedSrc:
